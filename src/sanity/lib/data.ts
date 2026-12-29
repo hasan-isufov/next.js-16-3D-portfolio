@@ -58,12 +58,14 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 
   try {
-    const fetchOptions =
+    const data =
       process.env.NODE_ENV === "development"
-        ? ({ cache: "no-store" } as const)
-        : ({ next: { revalidate: 60, tags: ["siteSettings"] } } as const);
-
-    const data = await client.fetch(SITE_SETTINGS_QUERY, {}, fetchOptions);
+        ? await client.fetch(SITE_SETTINGS_QUERY, {}, { cache: "no-store" })
+        : await client.fetch(
+            SITE_SETTINGS_QUERY,
+            {},
+            { next: { revalidate: 60, tags: ["siteSettings"] } }
+          );
 
     if (!data) {
       return DEFAULT_SITE_SETTINGS;
@@ -104,12 +106,14 @@ export async function getCmsProjects(): Promise<CmsProject[] | null> {
   }
 
   try {
-    const fetchOptions =
+    const data =
       process.env.NODE_ENV === "development"
-        ? ({ cache: "no-store" } as const)
-        : ({ next: { revalidate: 60, tags: ["project"] } } as const);
-
-    const data = await client.fetch(PROJECTS_QUERY, {}, fetchOptions);
+        ? await client.fetch(PROJECTS_QUERY, {}, { cache: "no-store" })
+        : await client.fetch(
+            PROJECTS_QUERY,
+            {},
+            { next: { revalidate: 60, tags: ["project"] } }
+          );
 
     if (!Array.isArray(data) || data.length === 0) {
       return null;
