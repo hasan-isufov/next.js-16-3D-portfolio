@@ -47,7 +47,7 @@ import { TbBrandFramerMotion } from "react-icons/tb";
 import css from "styled-jsx/css";
 const BASE_PATH = "/assets/projects-screenshots";
 
-const ProjectsLinks = ({ live, repo }: { live: string; repo?: string }) => {
+export const ProjectsLinks = ({ live, repo }: { live: string; repo?: string }) => {
   return (
     <div className="flex flex-col md:flex-row items-center justify-start gap-3 my-3 mb-8">
       <Link
@@ -84,7 +84,7 @@ export type Skill = {
   fg: string;
   icon: ReactNode;
 };
-const PROJECT_SKILLS = {
+export const PROJECT_SKILLS = {
   next: {
     title: "Next.js",
     bg: "black",

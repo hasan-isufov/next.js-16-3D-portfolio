@@ -11,8 +11,9 @@ import {
 import ContactForm from "../ContactForm";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { config } from "@/data/config";
+import { useSiteSettings } from "@/contexts/site-settings";
 const ContactSection = () => {
+  const { email, contactSectionTitle } = useSiteSettings();
   return (
     <section id="contact" className="min-h-screen max-w-7xl mx-auto ">
       <Link href={"contact"}>
@@ -23,8 +24,7 @@ const ContactSection = () => {
             "dark:bg-gradient-to-b dark:from-white/80 dark:to-white/20 dark:bg-opacity-50"
           )}
         >
-          LET&apos;S WORK <br />
-          TOGETHER
+          {contactSectionTitle}
         </h2>
       </Link>
       <div className="grid grid-cols-1 md:grid-cols-2 z-[9999]">
@@ -35,10 +35,10 @@ const ContactSection = () => {
               Please contact me directly at{" "}
               <a
                 target="_blank"
-                href={`mailto:${config.email}`}
+                href={`mailto:${email}`}
                 className="text-gray-200 cursor-can-hover rounded-lg"
               >
-                {config.email.replace(/@/g, "@")}
+                {email.replace(/@/g, "@")}
               </a>{" "}
               or drop your info here.
             </CardDescription>

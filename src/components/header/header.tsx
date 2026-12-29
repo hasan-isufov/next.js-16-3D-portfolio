@@ -8,7 +8,7 @@ import Nav from "./nav";
 import { cn } from "@/lib/utils";
 import FunnyThemeToggle from "../theme/funny-theme-toggle";
 import { Button } from "../ui/button";
-import { config } from "@/data/config";
+import { useSiteSettings } from "@/contexts/site-settings";
 import OnlineUsers from "../realtime/online-users";
 
 interface HeaderProps {
@@ -17,6 +17,7 @@ interface HeaderProps {
 
 const Header = ({ loader }: HeaderProps) => {
   const [isActive, setIsActive] = useState<boolean>(false);
+  const { author } = useSiteSettings();
   return (
     <motion.header
       className={cn(
@@ -49,7 +50,7 @@ const Header = ({ loader }: HeaderProps) => {
       <div className={cn(styles.bar, "flex items-center justify-between")}>
         <Link href="/" className="flex items-center justify-center">
           <Button variant={"link"} className="text-md">
-            {config.author}
+            {author}
           </Button>
         </Link>
 

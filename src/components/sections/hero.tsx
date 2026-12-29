@@ -11,10 +11,12 @@ import { usePreloader } from "../preloader";
 import { BlurIn, BoxReveal } from "../reveal-animations";
 import ScrollDownIcon from "../scroll-down-icon";
 import { SiGithub, SiLinkedin } from "react-icons/si";
-import { config } from "@/data/config";
+import { useSiteSettings } from "@/contexts/site-settings";
 
 const HeroSection = () => {
   const { isLoading } = usePreloader();
+  const siteSettings = useSiteSettings();
+  const nameParts = siteSettings.author.split(" ");
 
   return (
     <section id="hero" className={cn("relative w-full h-screen")}>
@@ -37,7 +39,7 @@ const HeroSection = () => {
                       "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
                     )}
                   >
-                    Hi, I am
+                    {siteSettings.heroGreeting}
                     <br className="md:hidden" />
                   </p>
                 </BlurIn>
@@ -50,9 +52,9 @@ const HeroSection = () => {
                           "cursor-default text-edge-outline font-display sm:text-7xl md:text-9xl "
                         )}
                       >
-                        {config.author.split(" ")[0]}
+                        {nameParts[0]}
                         <br className="md:block hiidden" />
-                        {config.author.split(" ")[1]}
+                        {nameParts.slice(1).join(" ")}
                         {/* PLEASE hello??
 
                         <br className="md:block hiidden" />
@@ -75,15 +77,13 @@ const HeroSection = () => {
                       "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
                     )}
                   >
-                    AI Enthusiast
+                    {siteSettings.role}
                   </p>
                 </BlurIn>
               </div>
               <div className="mt-8 md:ml-2 flex flex-col gap-3">
                 <Link
-                  href={
-                    "https://drive.google.com/file/d/1flQXk6pESYFqvxGYru-oHJUE1GMGY_5q/view?usp=sharing"
-                  }
+                  href={siteSettings.resumeUrl}
                   target="_blank"
                   className="flex-1"
                 >
@@ -110,12 +110,12 @@ const HeroSection = () => {
                       <p>pls 🥹 🙏</p>
                     </TooltipContent>
                   </Tooltip>
-                  <Link href={config.social.github} target="_blank">
+                  <Link href={siteSettings.githubUrl} target="_blank">
                     <Button variant={"outline"}>
                       <SiGithub size={24} />
                     </Button>
                   </Link>
-                  <Link href={config.social.linkedin} target="_blank">
+                  <Link href={siteSettings.linkedinUrl} target="_blank">
                     <Button variant={"outline"}>
                       <SiLinkedin size={24} />
                     </Button>

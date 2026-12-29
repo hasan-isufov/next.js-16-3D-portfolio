@@ -1,6 +1,9 @@
 import ProjectsPage from "@/components/projects/projectsPage";
+import { getCmsProjects } from "@/sanity/lib/data";
 
 import { Metadata } from "next";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Projects | Hasan ISUFOV",
@@ -47,10 +50,11 @@ export const metadata: Metadata = {
   },
 };
 
-const page = () => {
+const page = async () => {
+  const projects = await getCmsProjects();
   return (
     <div className="flex flex-col justify-center  py-8 lg:py-16 px-4  mx-auto  min-h-screen">
-      <ProjectsPage />
+      <ProjectsPage projects={projects} />
     </div>
   );
 };

@@ -11,75 +11,84 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import SocketContextProvider from "@/contexts/socketio";
 import { config } from "@/data/config";
+import { SiteSettingsProvider } from "@/contexts/site-settings";
+import { getSiteSettings } from "@/sanity/lib/data";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { Archivo_Black } from "next/font/google";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://hasanisufov.co.uk"),
-  title: {
-    default: config.title,
-    template: `%s | ${config.title}`,
-  },
-  description: config.description.long,
-  keywords: config.keywords,
-  authors: [{ name: config.author, url: "https://hasanisufov.co.uk" }],
-  creator: config.author,
-  publisher: config.author,
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const siteUrl = settings.siteUrl || "https://hasanisufov.co.uk";
 
-  openGraph: {
-    type: "website",
-    locale: "en_GB",
-    url: config.site,
-    siteName: config.title,
-    title: config.title,
-    description: config.description.short,
-    images: [
-      {
-        url: config.ogImg,
-        width: 1200,
-        height: 630,
-        alt: "Hasan Isufov Portfolio",
-      },
-    ],
-  },
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: settings.title,
+      template: `%s | ${settings.title}`,
+    },
+    description: settings.longDescription,
+    keywords: settings.keywords,
+    authors: [{ name: settings.author, url: siteUrl }],
+    creator: settings.author,
+    publisher: settings.author,
 
-  twitter: {
-    card: "summary_large_image",
-    title: config.title,
-    description: config.description.short,
-    images: [config.ogImg],
-    creator: "@hasanisufov",
-  },
+    openGraph: {
+      type: "website",
+      locale: "en_GB",
+      url: siteUrl,
+      siteName: settings.title,
+      title: settings.title,
+      description: settings.shortDescription,
+      images: [
+        {
+          url: config.ogImg,
+          width: 1200,
+          height: 630,
+          alt: `${settings.author} Portfolio`,
+        },
+      ],
+    },
 
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    twitter: {
+      card: "summary_large_image",
+      title: settings.title,
+      description: settings.shortDescription,
+      images: [config.ogImg],
+      creator: "@hasanisufov",
+    },
+
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
 
-  alternates: {
-    canonical: config.site,
-  },
-};
+    alternates: {
+      canonical: siteUrl,
+    },
+  };
+}
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
   weight: "400",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const siteSettings = await getSiteSettings();
+
   return (
     <html lang="en" className={archivoBlack.className} suppressHydrationWarning>
       <head>
@@ -87,23 +96,25 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Particles
-            className="fixed inset-0 -z-10 animate-fade-in"
-            quantity={100}
-          />
-          <Preloader>
-            <SocketContextProvider>
-              <RemoteCursors />
-              <TooltipProvider>
-                <Header />
-                {children}
-                <Footer />
-              </TooltipProvider>
-            </SocketContextProvider>
-            <Toaster />
-            <EasterEggs />
-            <ElasticCursor />
-          </Preloader>
+          <SiteSettingsProvider value={siteSettings}>
+            <Particles
+              className="fixed inset-0 -z-10 animate-fade-in"
+              quantity={100}
+            />
+            <Preloader>
+              <SocketContextProvider>
+                <RemoteCursors />
+                <TooltipProvider>
+                  <Header />
+                  {children}
+                  <Footer author={siteSettings.author} />
+                </TooltipProvider>
+              </SocketContextProvider>
+              <Toaster />
+              <EasterEggs />
+              <ElasticCursor />
+            </Preloader>
+          </SiteSettingsProvider>
         </ThemeProvider>
         <GoogleAnalytics gaId="G-7HSCGSPV56" />
       </body>

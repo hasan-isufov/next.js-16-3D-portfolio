@@ -8,14 +8,26 @@ import {
   ModalFooter,
   ModalTrigger,
 } from "../ui/animated-modal";
-import { FloatingDock } from "../ui/floating-dock";
 import Link from "next/link";
 
 import SmoothScroll from "../smooth-scroll";
-import projects, { Project } from "@/data/projects";
+import { type Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
+import type { CmsProject } from "@/sanity/lib/data";
+import {
+  mapCmsProjectsToProjects,
+  ProjectModalContent,
+} from "../projects/cms-project-content";
+import { useSiteSettings } from "@/contexts/site-settings";
 
-const ProjectsSection = () => {
+const ProjectsSection = ({
+  projects: cmsProjects,
+}: {
+  projects?: CmsProject[] | null;
+}) => {
+  const { projectsSectionTitle } = useSiteSettings();
+  const projectList = mapCmsProjectsToProjects(cmsProjects);
+
   return (
     <section id="projects" className="max-w-7xl mx-auto md:h-[130vh]">
       <Link href={"projects"}>
@@ -26,12 +38,12 @@ const ProjectsSection = () => {
             "dark:bg-gradient-to-b dark:from-white/80 dark:to-white/20 dark:bg-opacity-50 mb-32"
           )}
         >
-          Projects
+          {projectsSectionTitle}
         </h2>
       </Link>
       <div className="grid grid-cols-1 md:grid-cols-3">
-        {projects.map((project, index) => (
-          <Modall key={project.src} project={project} />
+        {projectList.map((project) => (
+          <Modall key={project.id || project.src} project={project} />
         ))}
       </div>
     </section>
@@ -47,7 +59,7 @@ const Modall = ({ project }: { project: Project }) => {
             style={{ aspectRatio: "3/2" }}
           >
             <Image
-              className="absolute w-full h-full top-0 left-0 hover:scale-[1.05] transition-all"
+              className="absolute w-full h-full top-0 left-0 hover:scale-[1.05] transition-all object-cover"
               src={project.src}
               alt={project.title}
               width={300}
@@ -66,7 +78,7 @@ const Modall = ({ project }: { project: Project }) => {
         <ModalBody className="md:max-w-4xl md:max-h-[80%] overflow-auto">
           <SmoothScroll isInsideModal={true}>
             <ModalContent>
-              <ProjectContents project={project} />
+              <ProjectModalContent project={project} />
             </ModalContent>
           </SmoothScroll>
           <ModalFooter className="gap-4">
@@ -82,32 +94,3 @@ const Modall = ({ project }: { project: Project }) => {
   );
 };
 export default ProjectsSection;
-
-const ProjectContents = ({ project }: { project: Project }) => {
-  return (
-    <>
-      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
-        {project.title}
-      </h4>
-      <div className="flex flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
-        <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
-          <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
-            Frontend
-          </p>
-          {project.skills.frontend?.length > 0 && (
-            <FloatingDock items={project.skills.frontend} />
-          )}
-        </div>
-        {project.skills.backend?.length > 0 && (
-          <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
-            <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
-              Backend
-            </p>
-            <FloatingDock items={project.skills.backend} />
-          </div>
-        )}
-      </div>
-      <div>{project.content}</div>
-    </>
-  );
-};
