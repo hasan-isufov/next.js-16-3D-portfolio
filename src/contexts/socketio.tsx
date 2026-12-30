@@ -7,7 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { generateRandomCursor } from "../lib/generate-random-cursor";
 
 export type User = {
@@ -53,48 +53,58 @@ const SocketContextProvider = ({ children }: { children: ReactNode }) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [users, setUsers] = useState<UserMap>(new Map());
   const [msgs, setMsgs] = useState<Message[]>([]);
-  const socketEnabled = Boolean(process.env.NEXT_PUBLIC_WS_URL);
+  const socketUrl = process.env.NEXT_PUBLIC_WS_URL;
+  const socketEnabled = Boolean(socketUrl);
 
   useEffect(() => {
-    // ❗ ENV yoksa socket’e hiç dokunma
-    if (!socketEnabled) {
-      console.warn("Socket disabled: NEXT_PUBLIC_WS_URL not set");
-      return;
-    }
+    if (!socketEnabled || !socketUrl) return;
 
-    const username =
-      localStorage.getItem("username") ||
-      generateRandomCursor().name;
+    let cancelled = false;
+    let activeSocket: Socket | null = null;
 
-    const s = io(process.env.NEXT_PUBLIC_WS_URL!, {
-      transports: ["websocket", "polling"],
-      query: { username },
-      autoConnect: true,
-    });
+    // Load the realtime client after the initial page has rendered.
+    void import("socket.io-client")
+      .then(({ io }) => {
+        if (cancelled) return;
 
-    setSocket(s);
+        let username = generateRandomCursor().name;
+        try {
+          username = window.localStorage.getItem("username") || username;
+        } catch {
+          // Continue with a temporary name when storage is unavailable.
+        }
 
-    s.on("connect", () => {
-      console.log("Socket connected:", s.id);
-    });
+        const connection = io(socketUrl, {
+          transports: ["websocket", "polling"],
+          query: { username },
+          autoConnect: true,
+        });
+        activeSocket = connection;
+        setSocket(connection);
 
-    s.on("msgs-receive-init", (msgs: Message[]) => {
-      setMsgs(msgs);
-    });
+        connection.on("msgs-receive-init", (initialMessages: Message[]) => {
+          setMsgs(initialMessages);
+        });
 
-    s.on("msg-receive", (msg: Message) => {
-      setMsgs((prev) => [...prev, msg]);
-    });
+        connection.on("msg-receive", (message: Message) => {
+          setMsgs((previous) => [...previous, message]);
+        });
 
-    s.on("connect_error", (err) => {
-      console.error("Socket connection error:", err.message);
-    });
+        connection.on("connect_error", (error) => {
+          console.error("Socket connection error:", error.message);
+        });
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load realtime features:", error);
+      });
 
     return () => {
-      s.disconnect();
+      cancelled = true;
+      activeSocket?.removeAllListeners();
+      activeSocket?.disconnect();
       setSocket(null);
     };
-  }, [socketEnabled]);
+  }, [socketEnabled, socketUrl]);
 
   return (
     <SocketContext.Provider
