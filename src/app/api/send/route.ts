@@ -21,10 +21,44 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
+async function readLimitedBody(request: Request) {
+  if (!request.body) return { tooLarge: false, body: "" };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return { tooLarge: true, body: "" };
+      }
+
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { tooLarge: false, body: new TextDecoder().decode(bytes) };
+}
+
 export async function POST(req: Request) {
   try {
     const contentType = req.headers.get("content-type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) {
+    if (!contentType.toLowerCase().startsWith("application/json")) {
       return jsonResponse({ error: "Content-Type must be application/json." }, 415);
     }
 
@@ -33,14 +67,14 @@ export async function POST(req: Request) {
       return jsonResponse({ error: "Request is too large." }, 413);
     }
 
-    const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
+    const requestBody = await readLimitedBody(req);
+    if (requestBody.tooLarge) {
       return jsonResponse({ error: "Request is too large." }, 413);
     }
 
     let body: unknown;
     try {
-      body = JSON.parse(rawBody);
+      body = JSON.parse(requestBody.body);
     } catch {
       return jsonResponse({ error: "Invalid JSON request body." }, 400);
     }
@@ -83,7 +117,7 @@ export async function POST(req: Request) {
 
     return jsonResponse({ success: true, id: data?.id });
   } catch {
-    // Do not log request bodies or provider responses that may contain personal data.
+    // Avoid logging request bodies or provider responses containing personal data.
     return jsonResponse(
       { error: "An unexpected error occurred. Please try again later." },
       500
