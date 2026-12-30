@@ -26,18 +26,69 @@ export default function Particles({
   const mousePosition = useMousePosition();
   const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
-  const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
+  const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+  const animationFrame = useRef<number | null>(null);
+  const reducedMotion = useRef(false);
 
   useEffect(() => {
     if (canvasRef.current) {
-      context.current = canvasRef.current.getContext("2d");
+      context.current = canvasRef.current.getContext("2d", { alpha: true });
     }
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotion.current = motionPreference.matches;
     initCanvas();
-    animate();
-    window.addEventListener("resize", initCanvas);
+
+    const startAnimation = () => {
+      if (
+        !reducedMotion.current &&
+        !document.hidden &&
+        animationFrame.current === null
+      ) {
+        animationFrame.current = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const stopAnimation = () => {
+      if (animationFrame.current !== null) {
+        window.cancelAnimationFrame(animationFrame.current);
+        animationFrame.current = null;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    };
+
+    const handleMotionPreference = (event: MediaQueryListEvent) => {
+      reducedMotion.current = event.matches;
+      if (event.matches) {
+        stopAnimation();
+        initCanvas();
+      } else {
+        startAnimation();
+      }
+    };
+
+    const handleResize = () => {
+      initCanvas();
+      if (!reducedMotion.current) startAnimation();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("resize", handleResize);
+    motionPreference.addEventListener("change", handleMotionPreference);
+    startAnimation();
 
     return () => {
-      window.removeEventListener("resize", initCanvas);
+      stopAnimation();
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("resize", handleResize);
+      motionPreference.removeEventListener("change", handleMotionPreference);
     };
   }, []);
 
@@ -90,7 +141,7 @@ export default function Particles({
       canvasRef.current.height = canvasSize.current.h * dpr;
       canvasRef.current.style.width = `${canvasSize.current.w}px`;
       canvasRef.current.style.height = `${canvasSize.current.h}px`;
-      context.current.scale(dpr, dpr);
+      context.current.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
   };
 
@@ -224,7 +275,7 @@ export default function Particles({
         );
       }
     });
-    window.requestAnimationFrame(animate);
+    if (!reducedMotion.current && !document.hidden) {\n      animationFrame.current = window.requestAnimationFrame(animate);\n    } else {\n      animationFrame.current = null;\n    }
   };
 
   return (
