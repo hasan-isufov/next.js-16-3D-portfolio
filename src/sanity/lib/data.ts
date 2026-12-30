@@ -52,6 +52,72 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   keywords: defaultConfig.keywords,
 };
 
+function conceptCopy(id: string, paragraphs: string[]): TypedObject[] {
+  return paragraphs.map((text, index) => ({
+    _type: "block",
+    _key: `${id}-paragraph-${index + 1}`,
+    style: "normal",
+    markDefs: [],
+    children: [
+      {
+        _type: "span",
+        _key: `${id}-span-${index + 1}`,
+        text,
+        marks: [],
+      },
+    ],
+  })) as TypedObject[];
+}
+
+/**
+ * These are self-initiated portfolio concepts, not client commissions.
+ * Their linked pages are working visual demos with fictional brands/sample data.
+ */
+const CONCEPT_DEMO_PROJECTS: CmsProject[] = [
+  {
+    id: "concept-northline-studio",
+    title: "Northline Studio",
+    category: "Concept Demo · Business Website",
+    src: "/assets/concepts/northline-studio.svg",
+    screenshots: [],
+    live: `${defaultConfig.site}/concept-projects#northline-studio`,
+    frontendSkillKeys: ["next", "react", "ts", "tailwind"],
+    backendSkillKeys: [],
+    portableContent: conceptCopy("northline-studio", [
+      "A self-initiated website concept for a fictional UK creative studio. It demonstrates a clear service proposition, responsive layout, accessible navigation and enquiry-focused page structure.",
+      "This is a portfolio demo created to demonstrate design and frontend development skills. Northline Studio is fictional and this is not a commissioned client website.",
+    ]),
+  },
+  {
+    id: "concept-morrow-market",
+    title: "Morrow Market",
+    category: "Concept Demo · E-commerce UI",
+    src: "/assets/concepts/morrow-market.svg",
+    screenshots: [],
+    live: `${defaultConfig.site}/concept-projects#morrow-market`,
+    frontendSkillKeys: ["next", "react", "ts", "tailwind"],
+    backendSkillKeys: [],
+    portableContent: conceptCopy("morrow-market", [
+      "A self-initiated e-commerce storefront concept for a fictional homeware brand. The demo explores product discovery, category navigation, product cards and a responsive shopping layout.",
+      "This is a visual frontend prototype only. The products are fictional and checkout, payments, stock and order processing are not connected.",
+    ]),
+  },
+  {
+    id: "concept-ledgerline",
+    title: "Ledgerline",
+    category: "Concept Demo · Dashboard UI",
+    src: "/assets/concepts/ledgerline.svg",
+    screenshots: [],
+    live: `${defaultConfig.site}/concept-projects#ledgerline`,
+    frontendSkillKeys: ["next", "react", "ts", "tailwind"],
+    backendSkillKeys: [],
+    portableContent: conceptCopy("ledgerline", [
+      "A self-initiated dashboard concept for a fictional small-business finance product. It demonstrates how summary metrics, transactions and account activity can be organised into a clear responsive interface.",
+      "All figures and transactions shown are invented sample data. This demo is not connected to a bank, accounting platform or real customer account.",
+    ]),
+  },
+];
+
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!isSanityConfigured || !client) {
     return DEFAULT_SITE_SETTINGS;
@@ -100,9 +166,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 }
 
-export async function getCmsProjects(): Promise<CmsProject[] | null> {
+export async function getCmsProjects(): Promise<CmsProject[]> {
   if (!isSanityConfigured || !client) {
-    return null;
+    return CONCEPT_DEMO_PROJECTS;
   }
 
   try {
@@ -116,14 +182,16 @@ export async function getCmsProjects(): Promise<CmsProject[] | null> {
           );
 
     if (!Array.isArray(data) || data.length === 0) {
-      return null;
+      return CONCEPT_DEMO_PROJECTS;
     }
 
-    return data.map((item: any) => ({
+    const cmsProjects: CmsProject[] = data.map((item: any) => ({
       id: item.id,
       title: item.title,
       category: item.category,
-      src: item.coverImageUrl || "/assets/projects-screenshots/myportfolio/hasan-isufov.png",
+      src:
+        item.coverImageUrl ||
+        "/assets/projects-screenshots/myportfolio/hasan-isufov.png",
       screenshots: Array.isArray(item.screenshotUrls)
         ? item.screenshotUrls.filter(Boolean)
         : [],
@@ -137,8 +205,10 @@ export async function getCmsProjects(): Promise<CmsProject[] | null> {
         : [],
       portableContent: Array.isArray(item.content) ? item.content : undefined,
     }));
+
+    return [...CONCEPT_DEMO_PROJECTS, ...cmsProjects];
   } catch (error) {
     console.error("Failed to fetch projects from Sanity:", error);
-    return null;
+    return CONCEPT_DEMO_PROJECTS;
   }
 }
