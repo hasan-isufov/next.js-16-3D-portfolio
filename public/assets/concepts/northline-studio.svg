@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="#ecebe4"/><rect x="50" y="50" width="1100" height="700" rx="24" fill="#f8f8f4"/>
+<path d="M50 130H1150" stroke="#d8dbd6" stroke-width="2"/><text x="100" y="103" fill="#17202b" font-family="Arial,sans-serif" font-size="36" font-weight="700">northline<tspan fill="#4167e8">.</tspan></text>
+<text x="920" y="99" fill="#546170" font-family="Arial,sans-serif" font-size="18">Studio   About   Contact</text>
+<text x="105" y="225" fill="#66717d" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">INDEPENDENT CREATIVE STUDIO</text>
+<text x="100" y="335" fill="#17202b" font-family="Arial,sans-serif" font-size="86" font-weight="700">Make your next</text><text x="100" y="430" fill="#4167e8" font-family="Arial,sans-serif" font-size="86" font-weight="700">move matter.</text>
+<text x="105" y="500" fill="#586575" font-family="Arial,sans-serif" font-size="24">Strategy, design and digital experiences</text><text x="105" y="535" fill="#586575" font-family="Arial,sans-serif" font-size="24">for ambitious businesses.</text>
+<rect x="105" y="590" width="240" height="64" rx="32" fill="#17202b"/><text x="145" y="631" fill="#fff" font-family="Arial,sans-serif" font-size="19">Start a project ↗</text>
+<rect x="770" y="230" width="300" height="310" rx="24" fill="#4167e8"/><circle cx="1040" cy="220" r="130" fill="none" stroke="#a8b8ff" stroke-width="35"/><rect x="820" y="420" width="145" height="145" rx="22" fill="#e7e6dc" transform="rotate(12 892 492)"/><circle cx="1050" cy="575" r="50" fill="#17202b"/>
+<text x="105" y="710" fill="#7a858f" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">SELF-INITIATED CONCEPT · FICTIONAL BRAND</text>
+</svg>
