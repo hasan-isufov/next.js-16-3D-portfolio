@@ -275,7 +275,11 @@ export default function Particles({
         );
       }
     });
-    if (!reducedMotion.current && !document.hidden) {\n      animationFrame.current = window.requestAnimationFrame(animate);\n    } else {\n      animationFrame.current = null;\n    }
+    if (!reducedMotion.current && !document.hidden) {
+      animationFrame.current = window.requestAnimationFrame(animate);
+    } else {
+      animationFrame.current = null;
+    }
   };
 
   return (
