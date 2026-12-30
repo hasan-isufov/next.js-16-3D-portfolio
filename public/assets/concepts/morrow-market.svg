@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="#e6e1d7"/><rect x="50" y="50" width="1100" height="700" rx="24" fill="#fbfaf7"/>
+<text x="100" y="110" fill="#272a27" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="5">MORROW MARKET</text><text x="920" y="108" fill="#6f706a" font-family="Arial,sans-serif" font-size="18">Shop  Objects  Our story</text><path d="M50 145H1150" stroke="#d8d4cb" stroke-width="2"/>
+<text x="600" y="220" text-anchor="middle" fill="#85857b" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">OBJECTS FOR SLOWER LIVING</text><text x="600" y="300" text-anchor="middle" fill="#282b28" font-family="Georgia,serif" font-size="62">The everyday, considered.</text>
+<rect x="110" y="360" width="280" height="290" rx="14" fill="#d6c9af"/><rect x="202" y="420" width="100" height="170" rx="48" fill="#9b7c57"/><ellipse cx="252" cy="420" rx="50" ry="18" fill="#b8976f"/>
+<rect x="460" y="360" width="280" height="290" rx="14" fill="#bfc7b7"/><rect x="525" y="480" width="150" height="95" rx="18" fill="#52684e"/><path d="M575 480C560 420 520 420 545 385M600 480C600 420 650 420 650 380M625 480C650 430 690 440 690 405" fill="none" stroke="#52684e" stroke-width="18" stroke-linecap="round"/>
+<rect x="810" y="360" width="280" height="290" rx="14" fill="#d9c2b5"/><rect x="900" y="430" width="100" height="150" rx="12" fill="#eee3d6"/><rect x="915" y="400" width="70" height="38" rx="8" fill="#c9ad97"/>
+<text x="110" y="690" fill="#30332f" font-family="Arial,sans-serif" font-size="19">FORMA VASE</text><text x="460" y="690" fill="#30332f" font-family="Arial,sans-serif" font-size="19">SUNDAY PLANTER</text><text x="810" y="690" fill="#30332f" font-family="Arial,sans-serif" font-size="19">SOFT LIGHT</text>
+<text x="100" y="730" fill="#85857b" font-family="Arial,sans-serif" font-size="14" letter-spacing="3">DEMO STOREFRONT · FICTIONAL PRODUCTS · NO CHECKOUT</text>
+</svg>
