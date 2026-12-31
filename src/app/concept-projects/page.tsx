@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import AdvancedConcepts from "@/components/concept-projects/advanced-concepts";
 
 export const metadata: Metadata = {
   title: "Web Development Concept Projects | Hasan Isufov",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Web Development Concept Projects | Hasan Isufov",
     description:
-      "Three clearly labelled concept builds demonstrating responsive web design and frontend development.",
+      "Six clearly labelled concept builds demonstrating responsive web design, dimensional visuals and frontend development.",
     url: "https://www.hasanisufov.co.uk/concept-projects",
     type: "website",
   },
@@ -219,6 +220,8 @@ export default function ConceptProjectsPage() {
             </div>
           </div>
         </section>
+
+        <AdvancedConcepts />
 
         <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] p-7 sm:flex-row sm:items-center sm:p-9">
           <div>
