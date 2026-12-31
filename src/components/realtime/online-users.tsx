@@ -13,11 +13,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import { Check, Edit, X } from "lucide-react";
-import { Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { cn } from "@/lib/utils";
 
 const OnlineUsers = () => {
-  const { socket, users: _users, msgs } = useContext(SocketContext);
+  const { socket, users: _users, msgs, socketEnabled } =
+    useContext(SocketContext);
   const inputRef = useRef<HTMLInputElement>(null);
   const chatContainer = useRef<HTMLDivElement>(null);
   const users = Array.from(_users.values());
@@ -32,6 +33,8 @@ const OnlineUsers = () => {
     }, 1);
   };
   useEffect(containerScrollBottom, [msgs]);
+
+  if (!socketEnabled) return null;
 
   const container = {
     hidden: { opacity: 0 },

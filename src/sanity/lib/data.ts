@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { TypedObject } from "@portabletext/types";
 import { config as defaultConfig } from "@/data/config";
 import { client } from "./client";
@@ -118,7 +119,7 @@ const CONCEPT_DEMO_PROJECTS: CmsProject[] = [
   },
 ];
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   if (!isSanityConfigured || !client) {
     return DEFAULT_SITE_SETTINGS;
   }
@@ -164,9 +165,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     console.error("Failed to fetch siteSettings from Sanity:", error);
     return DEFAULT_SITE_SETTINGS;
   }
-}
+});
 
-export async function getCmsProjects(): Promise<CmsProject[]> {
+export const getCmsProjects = cache(async (): Promise<CmsProject[]> => {
   if (!isSanityConfigured || !client) {
     return CONCEPT_DEMO_PROJECTS;
   }
@@ -211,4 +212,4 @@ export async function getCmsProjects(): Promise<CmsProject[]> {
     console.error("Failed to fetch projects from Sanity:", error);
     return CONCEPT_DEMO_PROJECTS;
   }
-}
+});

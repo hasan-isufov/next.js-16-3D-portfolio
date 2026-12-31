@@ -1,20 +1,18 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "../ui/button";
-import { File, Github, Linkedin } from "lucide-react";
+import { File } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { usePreloader } from "../preloader";
 import { BlurIn, BoxReveal } from "../reveal-animations";
 import ScrollDownIcon from "../scroll-down-icon";
 import { SiGithub, SiLinkedin } from "react-icons/si";
 import { useSiteSettings } from "@/contexts/site-settings";
 
 const HeroSection = () => {
-  const { isLoading } = usePreloader();
   const siteSettings = useSiteSettings();
   const nameParts = siteSettings.author.split(" ");
 
@@ -29,101 +27,92 @@ const HeroSection = () => {
             "pt-28 sm:pt-0 sm:pb-32 md:p-24 lg:p-40 xl:p-48"
           )}
         >
-          {!isLoading && (
-            <>
-              <div className="">
-                <BlurIn delay={0.7}>
-                  <p
+          <div className="">
+            <BlurIn delay={0.05} duration={0.55}>
+              <p
+                className={cn(
+                  "md:self-start mt-4 font-thin text-md text-slate-500 dark:text-zinc-400 ml-3",
+                  "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
+                )}
+              >
+                {siteSettings.heroGreeting}
+                <br className="md:hidden" />
+              </p>
+            </BlurIn>
+            <BlurIn delay={0.15} duration={0.55}>
+              <Tooltip delayDuration={300}>
+                <TooltipTrigger asChild>
+                  <h1
                     className={cn(
-                      "md:self-start mt-4 font-thin text-md text-slate-500 dark:text-zinc-400 ml-3",
-                      "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
+                      "font-thin text-6xl text-transparent text-slate-800 ml-1 text-left",
+                      "cursor-default text-edge-outline font-display sm:text-7xl md:text-9xl "
                     )}
                   >
-                    {siteSettings.heroGreeting}
-                    <br className="md:hidden" />
-                  </p>
-                </BlurIn>
-                <BlurIn delay={1}>
-                  <Tooltip delayDuration={300}>
-                    <TooltipTrigger asChild>
-                      <div
-                        className={cn(
-                          "font-thin text-6xl text-transparent text-slate-800 ml-1 text-left",
-                          "cursor-default text-edge-outline font-display sm:text-7xl md:text-9xl "
-                        )}
-                      >
-                        {nameParts[0]}
-                        <br className="md:block hiidden" />
-                        {nameParts.slice(1).join(" ")}
-                        {/* PLEASE hello??
-
-                        <br className="md:block hiidden" />
-                        UNMUTE ME 😢😢 */}
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="top"
-                      className="dark:bg-white dark:text-black"
-                    >
-                      theres something waiting for you in devtools
-                    </TooltipContent>
-                  </Tooltip>
-                </BlurIn>
-                {/* <div className="md:block hidden bg-gradient-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 w-screen h-px animate-fade-right animate-glow" /> */}
-                <BlurIn delay={1.2}>
-                  <p
-                    className={cn(
-                      "md:self-start md:mt-4 font-thin text-md text-slate-500 dark:text-zinc-400 ml-3",
-                      "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
-                    )}
-                  >
-                    {siteSettings.role}
-                  </p>
-                </BlurIn>
-              </div>
-              <div className="mt-8 md:ml-2 flex flex-col gap-3">
-                <Link
-                  href={siteSettings.resumeUrl}
-                  target="_blank"
-                  className="flex-1"
+                    {nameParts[0]}
+                    <br className="md:block hiidden" />
+                    {nameParts.slice(1).join(" ")}
+                  </h1>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  className="dark:bg-white dark:text-black"
                 >
-                  <BoxReveal delay={2} width="100%">
-                    <Button className="flex items-center gap-2 w-full">
-                      <File size={24} />
-                      <p>Resume</p>
-                    </Button>
-                  </BoxReveal>
-                </Link>
-                <div className="md:self-start flex gap-3">
-                  <Tooltip delayDuration={300}>
-                    <TooltipTrigger asChild>
-                      <Link href={"#contact"}>
-                        <Button
-                          variant={"outline"}
-                          className="block w-full overflow-hidden"
-                        >
-                          Hire Me
-                        </Button>
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      <p>pls 🥹 🙏</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Link href={siteSettings.githubUrl} target="_blank">
-                    <Button variant={"outline"}>
-                      <SiGithub size={24} />
+                  theres something waiting for you in devtools
+                </TooltipContent>
+              </Tooltip>
+            </BlurIn>
+            <BlurIn delay={0.25} duration={0.55}>
+              <p
+                className={cn(
+                  "md:self-start md:mt-4 font-thin text-md text-slate-500 dark:text-zinc-400 ml-3",
+                  "cursor-default font-display sm:text-xl md:text-xl whitespace-nowrap bg-clip-text "
+                )}
+              >
+                {siteSettings.role}
+              </p>
+            </BlurIn>
+          </div>
+          <div className="mt-8 md:ml-2 flex flex-col gap-3">
+            <Link
+              href={siteSettings.resumeUrl}
+              target="_blank"
+              className="flex-1"
+            >
+              <BoxReveal delay={0.35} duration={0.45} width="100%">
+                <Button className="flex items-center gap-2 w-full">
+                  <File size={24} />
+                  <p>Resume</p>
+                </Button>
+              </BoxReveal>
+            </Link>
+            <div className="md:self-start flex gap-3">
+              <Tooltip delayDuration={300}>
+                <TooltipTrigger asChild>
+                  <Link href={"#contact"}>
+                    <Button
+                      variant={"outline"}
+                      className="block w-full overflow-hidden"
+                    >
+                      Hire Me
                     </Button>
                   </Link>
-                  <Link href={siteSettings.linkedinUrl} target="_blank">
-                    <Button variant={"outline"}>
-                      <SiLinkedin size={24} />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </>
-          )}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <p>pls 🥹 🙏</p>
+                </TooltipContent>
+              </Tooltip>
+              <Link href={siteSettings.githubUrl} target="_blank">
+                <Button variant={"outline"}>
+                  <SiGithub size={24} />
+                </Button>
+              </Link>
+              <Link href={siteSettings.linkedinUrl} target="_blank">
+                <Button variant={"outline"}>
+                  <SiLinkedin size={24} />
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
         <div className="grid col-span-1"></div>
       </div>

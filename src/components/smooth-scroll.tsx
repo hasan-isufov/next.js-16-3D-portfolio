@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { ReactLenis, useLenis } from "@/lib/lenis";
+import React from "react";
+import { ReactLenis } from "@/lib/lenis";
 
 interface LenisProps {
   children: React.ReactNode;
@@ -9,26 +9,14 @@ interface LenisProps {
 }
 
 function SmoothScroll({ children, isInsideModal = false }: LenisProps) {
-  const lenis = useLenis(({ scroll }) => {
-    // called every scroll
-  });
-
-  useEffect(() => {
-    document.addEventListener("DOMContentLoaded", () => {
-      lenis?.stop();
-      lenis?.start();
-    });
-  }, []);
-
   return (
     <ReactLenis
-      root
+      root={!isInsideModal}
       options={{
-        duration: 2,
+        duration: 1.4,
         prevent: (node) => {
           if (isInsideModal) return true;
-          const modalOpen = node.classList.contains("modall");
-          return modalOpen;
+          return node.classList.contains("modall");
         },
       }}
     >

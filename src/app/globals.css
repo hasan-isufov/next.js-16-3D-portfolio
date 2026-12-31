@@ -2,9 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  scroll-behavior: smooth;
-}
+/* Smooth scrolling is handled by Lenis; avoid native CSS conflict */
 
 @layer base {
   :root {
