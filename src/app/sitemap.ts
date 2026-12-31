@@ -11,6 +11,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
 
+
+    {
+      url: `${baseUrl}/concept-projects`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/concept-projects/atlas-one`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/concept-projects/vanta-motors`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/concept-projects/forma-atelier`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+
     {
       url: `${baseUrl}/projects`,
       lastModified: new Date(),
