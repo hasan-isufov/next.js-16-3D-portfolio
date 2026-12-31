@@ -1,9 +1,10 @@
 "use client";
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { Application, SPEObject, SplineEvent } from "@splinetool/runtime";
+import dynamic from "next/dynamic";
+import React, { useEffect, useRef, useState } from "react";
+import type { Application, SPEObject, SplineEvent } from "@splinetool/runtime";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-const Spline = React.lazy(() => import("@splinetool/react-spline"));
+const Spline = dynamic(() => import("@splinetool/react-spline"), { ssr: false });
 import { Skill, SkillNames, SKILLS } from "@/data/constants";
 import { sleep } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -117,15 +118,49 @@ const AnimatedBackground = () => {
   const [splineApp, setSplineApp] = useState<Application>();
   const [shouldLoadSpline, setShouldLoadSpline] = useState(false);
 
-  // Defer mounting the heavy WebGL/Spline runtime until the main thread is idle
+  // Defer loading the heavy WebGL/Spline runtime (1.9 MB JS + WASM + fonts)
+  // until first user interaction or after initial load settles.
   useEffect(() => {
-    const start = () => setShouldLoadSpline(true);
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(start, { timeout: 1200 });
-      return () => window.cancelIdleCallback(id);
+    let started = false;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    const events: (keyof WindowEventMap)[] = [
+      "pointerdown",
+      "pointermove",
+      "scroll",
+      "touchstart",
+      "keydown",
+    ];
+
+    const start = () => {
+      if (started) return;
+      started = true;
+      cleanup();
+      setShouldLoadSpline(true);
+    };
+
+    const scheduleFallback = () => {
+      fallbackTimer = setTimeout(start, 5500);
+    };
+
+    const cleanup = () => {
+      events.forEach((evt) => window.removeEventListener(evt, start));
+      window.removeEventListener("load", scheduleFallback);
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+
+    events.forEach((evt) =>
+      window.addEventListener(evt, start, { passive: true, once: true })
+    );
+    if (document.readyState === "complete") {
+      scheduleFallback();
+    } else {
+      window.addEventListener("load", scheduleFallback, { once: true });
     }
-    const timer = window.setTimeout(start, 200);
-    return () => window.clearTimeout(timer);
+
+    return cleanup;
   }, []);
 
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
@@ -600,16 +635,14 @@ const AnimatedBackground = () => {
   return (
     <>
       {shouldLoadSpline ? (
-        <Suspense fallback={null}>
-          <Spline
-            ref={splineContainer}
-            onLoad={(app: Application) => {
-              setSplineApp(app);
-              bypassLoading();
-            }}
-            scene="/assets/skills-keyboard.spline"
-          />
-        </Suspense>
+        <Spline
+          ref={splineContainer}
+          onLoad={(app: Application) => {
+            setSplineApp(app);
+            bypassLoading();
+          }}
+          scene="/assets/skills-keyboard.spline"
+        />
       ) : null}
     </>
   );
