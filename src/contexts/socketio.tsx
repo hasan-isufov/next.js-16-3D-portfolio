@@ -5,9 +5,10 @@ import React, {
   ReactNode,
   SetStateAction,
   useEffect,
+  useMemo,
   useState,
 } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { generateRandomCursor } from "../lib/generate-random-cursor";
 
 export type User = {
@@ -56,52 +57,55 @@ const SocketContextProvider = ({ children }: { children: ReactNode }) => {
   const socketEnabled = Boolean(process.env.NEXT_PUBLIC_WS_URL);
 
   useEffect(() => {
-    // ❗ ENV yoksa socket’e hiç dokunma
-    if (!socketEnabled) {
-      console.warn("Socket disabled: NEXT_PUBLIC_WS_URL not set");
-      return;
-    }
+    if (!socketEnabled) return;
 
-    const username =
-      localStorage.getItem("username") ||
-      generateRandomCursor().name;
+    let active = true;
+    let instance: Socket | null = null;
 
-    const s = io(process.env.NEXT_PUBLIC_WS_URL!, {
-      transports: ["websocket", "polling"],
-      query: { username },
-      autoConnect: true,
-    });
+    import("socket.io-client").then(({ io }) => {
+      if (!active) return;
 
-    setSocket(s);
+      const username =
+        localStorage.getItem("username") || generateRandomCursor().name;
 
-    s.on("connect", () => {
-      console.log("Socket connected:", s.id);
-    });
+      const s = io(process.env.NEXT_PUBLIC_WS_URL!, {
+        transports: ["websocket", "polling"],
+        query: { username },
+        autoConnect: true,
+      });
 
-    s.on("msgs-receive-init", (msgs: Message[]) => {
-      setMsgs(msgs);
-    });
+      instance = s;
+      setSocket(s);
 
-    s.on("msg-receive", (msg: Message) => {
-      setMsgs((prev) => [...prev, msg]);
-    });
+      s.on("msgs-receive-init", (msgs: Message[]) => {
+        setMsgs(msgs);
+      });
 
-    s.on("connect_error", (err) => {
-      console.error("Socket connection error:", err.message);
+      s.on("msg-receive", (msg: Message) => {
+        setMsgs((prev) => [...prev, msg]);
+      });
+
+      s.on("connect_error", (err) => {
+        console.error("Socket connection error:", err.message);
+      });
     });
 
     return () => {
-      s.disconnect();
+      active = false;
+      if (instance) {
+        instance.disconnect();
+      }
       setSocket(null);
     };
   }, [socketEnabled]);
 
+  const value = useMemo(
+    () => ({ socket, users, setUsers, msgs, socketEnabled }),
+    [socket, users, msgs, socketEnabled]
+  );
+
   return (
-    <SocketContext.Provider
-      value={{ socket, users, setUsers, msgs, socketEnabled }}
-    >
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={value}>{children}</SocketContext.Provider>
   );
 };
 

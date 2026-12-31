@@ -1,4 +1,4 @@
-import EasterEggs from "@/components/easter-eggs";
+import ClientEnhancements from "@/components/client-enhancements";
 import Footer from "@/components/footer/footer";
 import Header from "@/components/header/header";
 import Particles from "@/components/Particles";
@@ -6,7 +6,6 @@ import Preloader from "@/components/preloader";
 import RemoteCursors from "@/components/realtime/remote-cursors";
 import { StructuredData } from "@/components/structured-data";
 import { ThemeProvider } from "@/components/theme-provider";
-import ElasticCursor from "@/components/ui/ElasticCursor";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import SocketContextProvider from "@/contexts/socketio";
@@ -80,6 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
   weight: "400",
+  display: "swap",
+  preload: true,
 });
 
 export default async function RootLayout({
@@ -92,6 +93,8 @@ export default async function RootLayout({
   return (
     <html lang="en" className={archivoBlack.className} suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
         <StructuredData />
       </head>
       <body>
@@ -111,8 +114,7 @@ export default async function RootLayout({
                 </TooltipProvider>
               </SocketContextProvider>
               <Toaster />
-              <EasterEggs />
-              <ElasticCursor />
+              <ClientEnhancements />
             </Preloader>
           </SiteSettingsProvider>
         </ThemeProvider>

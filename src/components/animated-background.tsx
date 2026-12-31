@@ -9,7 +9,6 @@ import { sleep } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePreloader } from "./preloader";
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,6 +115,18 @@ const AnimatedBackground = () => {
   const isMobile = useMediaQuery("(max-width: 768px)");
   const splineContainer = useRef<HTMLDivElement>(null);
   const [splineApp, setSplineApp] = useState<Application>();
+  const [shouldLoadSpline, setShouldLoadSpline] = useState(false);
+
+  // Defer mounting the heavy WebGL/Spline runtime until the main thread is idle
+  useEffect(() => {
+    const start = () => setShouldLoadSpline(true);
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(start, 200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("hero");
@@ -202,10 +213,16 @@ const AnimatedBackground = () => {
 
   // initialize gsap animations
   useEffect(() => {
+    if (!splineApp) return;
     handleSplineInteractions();
-    handleGsapAnimations();
-    setBongoAnimation(getBongoAnimation());
+    const triggers = handleGsapAnimations();
+    const bongo = getBongoAnimation();
+    setBongoAnimation(bongo);
     setKeycapAnimtations(getKeycapsAnimation());
+    return () => {
+      bongo.stop();
+      triggers?.forEach((t) => t.kill());
+    };
   }, [splineApp]);
 
   useEffect(() => {
@@ -282,11 +299,14 @@ const AnimatedBackground = () => {
   }, [activeSection, splineApp]);
 
   const [keyboardRevealed, setKeyboardRevealed] = useState(false);
-  const router = useRouter();
-  //reveal keycaps
+  // Update URL hash without triggering Next.js router navigation / RSC fetches
   useEffect(() => {
-    const hash = activeSection === "hero" ? "#" : `#${activeSection}`;
-    router.push("/" + hash, { scroll: false });
+    if (typeof window !== "undefined") {
+      const hash = activeSection === "hero" ? "#" : `#${activeSection}`;
+      if (window.location.hash !== (activeSection === "hero" ? "" : hash)) {
+        window.history.replaceState(null, "", hash);
+      }
+    }
     if (!splineApp || isLoading || keyboardRevealed) return;
     revealKeyCaps();
   }, [splineApp, isLoading, activeSection]);
@@ -298,7 +318,6 @@ const AnimatedBackground = () => {
     await sleep(400);
     kbd.visible = true;
     setKeyboardRevealed(true);
-    console.log(activeSection);
     gsap.fromTo(
       kbd?.scale,
       { x: 0.01, y: 0.01, z: 0.01 },
@@ -362,13 +381,14 @@ const AnimatedBackground = () => {
     if (!splineApp) return;
     const kbd: SPEObject | undefined = splineApp.findObjectByName("keyboard");
     if (!kbd || !splineContainer.current) return;
+    const created: gsap.core.Timeline[] = [];
     gsap.set(kbd.scale, {
       ...keyboardStates("hero").scale,
     });
     gsap.set(kbd.position, {
       ...keyboardStates("hero").position,
     });
-    gsap.timeline({
+    created.push(gsap.timeline({
       scrollTrigger: {
         trigger: "#skills",
         start: "top 50%",
@@ -380,32 +400,37 @@ const AnimatedBackground = () => {
           gsap.to(kbd.scale, {
             ...keyboardStates("skills").scale,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.position, {
             ...keyboardStates("skills").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("skills").rotation,
             duration: 1,
+            overwrite: "auto",
           });
         },
         onLeaveBack: () => {
           setActiveSection("hero");
-          gsap.to(kbd.scale, { ...keyboardStates("hero").scale, duration: 1 });
+          gsap.to(kbd.scale, { ...keyboardStates("hero").scale, duration: 1, overwrite: "auto" });
           gsap.to(kbd.position, {
             ...keyboardStates("hero").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("hero").rotation,
             duration: 1,
+            overwrite: "auto",
           });
           // gsap.to(kbd.rotation, { x: 0, duration: 1 });
         },
       },
-    });
-    gsap.timeline({
+    }));
+    created.push(gsap.timeline({
       scrollTrigger: {
         trigger: "#projects",
         start: "top 70%",
@@ -417,14 +442,17 @@ const AnimatedBackground = () => {
           gsap.to(kbd.scale, {
             ...keyboardStates("projects").scale,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.position, {
             ...keyboardStates("projects").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("projects").rotation,
             duration: 1,
+            overwrite: "auto",
           });
         },
         onLeaveBack: () => {
@@ -432,20 +460,23 @@ const AnimatedBackground = () => {
           gsap.to(kbd.scale, {
             ...keyboardStates("skills").scale,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.position, {
             ...keyboardStates("skills").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("skills").rotation,
             duration: 1,
+            overwrite: "auto",
           });
           // gsap.to(kbd.rotation, { x: 0, duration: 1 });
         },
       },
-    });
-    gsap.timeline({
+    }));
+    created.push(gsap.timeline({
       scrollTrigger: {
         trigger: "#contact",
         start: "top 30%",
@@ -457,14 +488,17 @@ const AnimatedBackground = () => {
           gsap.to(kbd.scale, {
             ...keyboardStates("contact").scale,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.position, {
             ...keyboardStates("contact").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("contact").rotation,
             duration: 1,
+            overwrite: "auto",
           });
         },
         onLeaveBack: () => {
@@ -472,19 +506,23 @@ const AnimatedBackground = () => {
           gsap.to(kbd.scale, {
             ...keyboardStates("projects").scale,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.position, {
             ...keyboardStates("projects").position,
             duration: 1,
+            overwrite: "auto",
           });
           gsap.to(kbd.rotation, {
             ...keyboardStates("projects").rotation,
             duration: 1,
+            overwrite: "auto",
           });
           // gsap.to(kbd.rotation, { x: 0, duration: 1 });
         },
       },
-    });
+    }));
+    return created;
   };
   const getBongoAnimation = () => {
     const framesParent = splineApp?.findObjectByName("bongo-cat");
@@ -561,16 +599,18 @@ const AnimatedBackground = () => {
   };
   return (
     <>
-      <Suspense fallback={<div>Loading...</div>}>
-        <Spline
-          ref={splineContainer}
-          onLoad={(app: Application) => {
-            setSplineApp(app);
-            bypassLoading();
-          }}
-          scene="/assets/skills-keyboard.spline"
-        />
-      </Suspense>
+      {shouldLoadSpline ? (
+        <Suspense fallback={null}>
+          <Spline
+            ref={splineContainer}
+            onLoad={(app: Application) => {
+              setSplineApp(app);
+              bypassLoading();
+            }}
+            scene="/assets/skills-keyboard.spline"
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 };

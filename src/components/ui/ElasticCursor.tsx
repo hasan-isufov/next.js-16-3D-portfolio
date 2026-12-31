@@ -12,12 +12,11 @@ import React, {
 } from "react";
 import { gsap } from "gsap";
 import { cn } from "@/lib/utils";
-import { useMouse } from "@/hooks/use-mouse";
 import { usePreloader } from "../preloader";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 // Gsap Ticker Function
-function useTicker(callback: any, paused: boolean) {
+function useTicker(callback: gsap.TickerCallback, paused: boolean) {
   useEffect(() => {
     if (!paused && callback) {
       gsap.ticker.add(callback);
@@ -29,25 +28,26 @@ function useTicker(callback: any, paused: boolean) {
 }
 
 const EMPTY = {} as {
-  x: Function;
-  y: Function;
+  x?: Function;
+  y?: Function;
   r?: Function;
   width?: Function;
-  rt?: Function;
   sx?: Function;
   sy?: Function;
+  dotX?: Function;
+  dotY?: Function;
 };
-function useInstance(value = {}) {
-  const ref = useRef(EMPTY);
+function useInstance(value: () => Record<string, unknown> = () => ({})) {
+  const ref = useRef<any>(EMPTY);
   if (ref.current === EMPTY) {
-    ref.current = typeof value === "function" ? value() : value;
+    ref.current = value();
   }
   return ref.current;
 }
 
 // Function for Mouse Move Scale Change
 function getScale(diffX: number, diffY: number) {
-  const distance = Math.sqrt(Math.pow(diffX, 2) + Math.pow(diffY, 2));
+  const distance = Math.sqrt(diffX * diffX + diffY * diffY);
   return Math.min(distance / 735, 0.35);
 }
 
@@ -57,12 +57,12 @@ function getAngle(diffX: number, diffY: number) {
 }
 
 function getRekt(el: HTMLElement) {
-  if (el.classList.contains("cursor-can-hover"))
+  if (el.classList?.contains("cursor-can-hover"))
     return el.getBoundingClientRect();
-  else if (el.parentElement?.classList.contains("cursor-can-hover"))
+  else if (el.parentElement?.classList?.contains("cursor-can-hover"))
     return el.parentElement.getBoundingClientRect();
   else if (
-    el.parentElement?.parentElement?.classList.contains("cursor-can-hover")
+    el.parentElement?.parentElement?.classList?.contains("cursor-can-hover")
   )
     return el.parentElement.parentElement.getBoundingClientRect();
   return null;
@@ -71,13 +71,15 @@ function getRekt(el: HTMLElement) {
 const CURSOR_DIAMETER = 50;
 
 function ElasticCursor() {
-  const { loadingPercent, isLoading } = usePreloader();
+  const { isLoading } = usePreloader();
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  // React Refs for Jelly Blob and Text
+  // React Refs for Jelly Blob and Dot
   const jellyRef = useRef<HTMLDivElement>(null);
-  const [isHovering, setIsHovering] = useState(false);
-  const { x, y } = useMouse();
+  const dotRef = useRef<HTMLDivElement>(null);
+  const isHoveringRef = useRef(false);
+  const cursorMovedRef = useRef(false);
+  const [cursorMoved, setCursorMoved] = useState(false);
 
   // Save pos and velocity Objects
   const pos = useInstance(() => ({ x: 0, y: 0 }));
@@ -86,23 +88,24 @@ function ElasticCursor() {
 
   // Set GSAP quick setter Values on useLayoutEffect Update
   useLayoutEffect(() => {
+    if (isMobile || !jellyRef.current || !dotRef.current) return;
     set.x = gsap.quickSetter(jellyRef.current, "x", "px");
     set.y = gsap.quickSetter(jellyRef.current, "y", "px");
     set.r = gsap.quickSetter(jellyRef.current, "rotate", "deg");
     set.sx = gsap.quickSetter(jellyRef.current, "scaleX");
     set.sy = gsap.quickSetter(jellyRef.current, "scaleY");
     set.width = gsap.quickSetter(jellyRef.current, "width", "px");
-  }, []);
+    set.dotX = gsap.quickSetter(dotRef.current, "x", "px");
+    set.dotY = gsap.quickSetter(dotRef.current, "y", "px");
+  }, [isMobile]);
 
   // Start Animation loop
   const loop = useCallback(() => {
     if (!set.width || !set.sx || !set.sy || !set.r) return;
-    // Calculate angle and scale based on velocity
-    var rotation = getAngle(+vel.x, +vel.y); // Mouse Move Angle
-    var scale = getScale(+vel.x, +vel.y); // Blob Squeeze Amount
+    const rotation = getAngle(+vel.x, +vel.y);
+    const scale = getScale(+vel.x, +vel.y);
 
-    // Set GSAP quick setter Values on Loop Function
-    if (!isHovering && !isLoading) {
+    if (!isHoveringRef.current && !isLoading) {
       set.x(pos.x);
       set.y(pos.y);
       set.width(50 + scale * 300);
@@ -112,104 +115,100 @@ function ElasticCursor() {
     } else {
       set.r(0);
     }
-  }, [isHovering, isLoading]);
+  }, [isLoading]);
 
-  const [cursorMoved, setCursorMoved] = useState(false);
-  // Run on Mouse Move
+  // Run on Mouse Move without triggering React re-renders
   useLayoutEffect(() => {
-    if (isMobile) return;
-    // Caluclate Everything Function
+    if (isMobile || isLoading) return;
     const setFromEvent = (e: MouseEvent) => {
       if (!jellyRef.current) return;
-      if (!cursorMoved) {
+      if (!cursorMovedRef.current) {
+        cursorMovedRef.current = true;
         setCursorMoved(true);
       }
+      const x = e.clientX;
+      const y = e.clientY;
+
+      if (set.dotX && set.dotY) {
+        set.dotX(x);
+        set.dotY(y);
+      }
+
       const el = e.target as HTMLElement;
       const hoverElemRect = getRekt(el);
       if (hoverElemRect) {
-        const rect = el.getBoundingClientRect();
-        setIsHovering(true);
+        isHoveringRef.current = true;
         gsap.to(jellyRef.current, {
           rotate: 0,
           duration: 0,
+          overwrite: "auto",
         });
         gsap.to(jellyRef.current, {
           width: el.offsetWidth + 20,
           height: el.offsetHeight + 20,
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
+          x: hoverElemRect.left + hoverElemRect.width / 2,
+          y: hoverElemRect.top + hoverElemRect.height / 2,
           borderRadius: 10,
           duration: 1.5,
           ease: "elastic.out(1, 0.3)",
+          overwrite: "auto",
         });
-
-        // return;
       } else {
-        gsap.to(jellyRef.current, {
-          borderRadius: 50,
-          width: CURSOR_DIAMETER,
-          height: CURSOR_DIAMETER,
-        });
-        setIsHovering(false);
+        if (isHoveringRef.current) {
+          isHoveringRef.current = false;
+          gsap.to(jellyRef.current, {
+            borderRadius: 50,
+            width: CURSOR_DIAMETER,
+            height: CURSOR_DIAMETER,
+            overwrite: "auto",
+          });
+        }
       }
-      // Mouse X and Y
-      const x = e.clientX;
-      const y = e.clientY;
 
-      // Animate Position and calculate Velocity with GSAP
       gsap.to(pos, {
         x: x,
         y: y,
         duration: 1.5,
         ease: "elastic.out(1, 0.5)",
+        overwrite: "auto",
         onUpdate: () => {
-          // @ts-ignore
           vel.x = (x - pos.x) * 1.2;
-          // @ts-ignore
           vel.y = (y - pos.y) * 1.2;
         },
       });
-
-      loop();
     };
 
-    if (!isLoading) window.addEventListener("mousemove", setFromEvent);
+    window.addEventListener("mousemove", setFromEvent, { passive: true });
     return () => {
-      if (!isLoading) window.removeEventListener("mousemove", setFromEvent);
+      window.removeEventListener("mousemove", setFromEvent);
     };
-  }, [isLoading]);
-
-  useEffect(() => {
-    if (!jellyRef.current) return;
-    jellyRef.current.style.height = "2rem"; // "8rem";
-    jellyRef.current.style.borderRadius = "1rem";
-    jellyRef.current.style.width = loadingPercent * 2 + "vw";
-  }, [loadingPercent]);
+  }, [isLoading, isMobile]);
 
   useTicker(loop, isLoading || !cursorMoved || isMobile);
   if (isMobile) return null;
-  // Return UI
+
   return (
     <>
       <div
         ref={jellyRef}
         id={"jelly-id"}
         className={cn(
-          `w-[${CURSOR_DIAMETER}px] h-[${CURSOR_DIAMETER}px] border-2 border-black dark:border-white`,
-          "jelly-blob fixed left-0 top-0 rounded-lg z-[999] pointer-events-none will-change-transform",
+          `w-[50px] h-[50px] border-2 border-black dark:border-white`,
+          "jelly-blob fixed left-0 top-0 rounded-full z-[999] pointer-events-none will-change-transform",
           "translate-x-[-50%] translate-y-[-50%]"
         )}
         style={{
           zIndex: 100,
           backdropFilter: "invert(100%)",
+          opacity: isLoading ? 0 : 1,
         }}
       ></div>
       <div
-        className="w-3 h-3 rounded-full fixed translate-x-[-50%] translate-y-[-50%] pointer-events-none transition-none duration-300"
+        ref={dotRef}
+        className="w-3 h-3 rounded-full fixed left-0 top-0 translate-x-[-50%] translate-y-[-50%] pointer-events-none will-change-transform"
         style={{
-          top: y,
-          left: x,
           backdropFilter: "invert(100%)",
+          opacity: isLoading ? 0 : 1,
         }}
       ></div>
     </>

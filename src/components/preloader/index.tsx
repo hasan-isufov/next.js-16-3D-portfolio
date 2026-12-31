@@ -6,6 +6,8 @@ import {
   ReactNode,
   useContext,
   useRef,
+  useMemo,
+  useCallback,
 } from "react";
 import { AnimatePresence } from "framer-motion";
 
@@ -36,39 +38,50 @@ export const usePreloader = () => {
   }
   return context;
 };
-const LOADING_TIME = 2.5;
+const LOADING_TIME = 0.65;
 function Preloader({ children, disabled = false }: PreloaderProps) {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingPercent, setLoadingPercent] = useState(0);
-  const loadingTween = useRef<gsap.core.Tween>();
+  const [isLoading, setIsLoading] = useState(!disabled);
+  const [loadingPercent, setLoadingPercent] = useState(disabled ? 100 : 0);
+  const loadingTween = useRef<gsap.core.Tween | null>(null);
+  const lastStepRef = useRef(0);
 
-  const bypassLoading = () => {
+  const bypassLoading = useCallback(() => {
     loadingTween.current?.progress(0.99).kill();
     setLoadingPercent(100);
     setIsLoading(false);
-    // console.log("killed", loadingTween.current);
-  };
+  }, []);
+
   const loadingPercentRef = useRef<{ value: number }>({ value: 0 });
   useEffect(() => {
+    if (disabled) return;
     loadingTween.current = gsap.to(loadingPercentRef.current, {
       value: 100,
       duration: LOADING_TIME,
-      ease: "slow(0.7,0.7,false)",
+      ease: "power2.out",
       onUpdate: () => {
-        setLoadingPercent(loadingPercentRef.current.value);
+        const stepped = Math.floor(loadingPercentRef.current.value / 10) * 10;
+        if (stepped !== lastStepRef.current) {
+          lastStepRef.current = stepped;
+          setLoadingPercent(stepped);
+        }
       },
       onComplete: () => {
+        setLoadingPercent(100);
         setIsLoading(false);
-        // observe: this change has not been observed for errors.
-        // window.scrollTo(0, 0);
       },
     });
-  }, []);
+    return () => {
+      loadingTween.current?.kill();
+    };
+  }, [disabled]);
+
+  const value = useMemo(
+    () => ({ isLoading, bypassLoading, loadingPercent }),
+    [isLoading, bypassLoading, loadingPercent]
+  );
 
   return (
-    <preloaderContext.Provider
-      value={{ isLoading, bypassLoading, loadingPercent }}
-    >
+    <preloaderContext.Provider value={value}>
       <AnimatePresence mode="wait">{isLoading && <Loader />}</AnimatePresence>
       {children}
     </preloaderContext.Provider>

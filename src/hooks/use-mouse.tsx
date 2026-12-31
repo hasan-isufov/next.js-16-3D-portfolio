@@ -30,8 +30,8 @@ export const useMouse = ({
       }
     };
     if (typeof window !== "undefined")
-      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  });
+  }, [allowPage, allowAngle, allowAcc]);
   return { x, y, angle, acceleration };
 };

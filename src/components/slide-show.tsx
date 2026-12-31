@@ -45,7 +45,9 @@ const SlideShow = ({ images }: { images: string[] }) => {
                   src={image}
                   alt="screenshot"
                   width={1000}
-                  height={1000}
+                  height={667}
+                  sizes="(max-width: 768px) 90vw, 800px"
+                  loading="lazy"
                   className="w-full rounded-lg h-auto"
                 />
                 <AnimatePresence>
@@ -73,8 +75,10 @@ const SlideShow = ({ images }: { images: string[] }) => {
                 <Image
                   src={image}
                   alt="screenshot"
-                  width={1000}
-                  height={1000}
+                  width={1200}
+                  height={800}
+                  sizes="90vw"
+                  loading="lazy"
                   className="w-full"
                   style={{ objectFit: "contain", width: "100vw" }}
                 />

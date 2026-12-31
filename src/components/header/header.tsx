@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import styles from "./style.module.scss";
 import { opacity, background } from "./anim";
-import Nav from "./nav";
+
+const Nav = dynamic(() => import("./nav"), { ssr: false });
 import { cn } from "@/lib/utils";
 import FunnyThemeToggle from "../theme/funny-theme-toggle";
 import { Button } from "../ui/button";

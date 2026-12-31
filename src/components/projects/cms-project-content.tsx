@@ -1,9 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import SlideShow from "@/components/slide-show";
 import { TypographyH3, TypographyP } from "@/components/ui/typography";
 import { FloatingDock } from "@/components/ui/floating-dock";
+
+const SlideShow = dynamic(() => import("@/components/slide-show"), {
+  ssr: false,
+  loading: () => <div className="w-full aspect-video rounded-lg bg-muted/30 animate-pulse" />,
+});
 import projects, {
   PROJECT_SKILLS,
   ProjectsLinks,

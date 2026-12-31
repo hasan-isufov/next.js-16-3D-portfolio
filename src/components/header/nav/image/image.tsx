@@ -22,9 +22,10 @@ const Index: React.FC<IndexProps> = ({ src, isActive }) => {
         src={src}
         width={400}
         height={400}
+        sizes="(max-width: 768px) 0px, 400px"
+        loading="lazy"
         className="my-32 w-full h-auto object-cover"
         alt={"Image"}
-        // priority={true}
       />
     </motion.div>
   );

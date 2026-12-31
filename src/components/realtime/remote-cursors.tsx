@@ -1,9 +1,7 @@
 "use client";
 import { SocketContext, User, UserMap } from "@/contexts/socketio";
-import { useMouse } from "@/hooks/use-mouse";
-import { useThrottle } from "@/hooks/use-throttle";
 import { MousePointer2 } from "lucide-react";
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import { AnimatePresence, motion, useAnimation } from "framer-motion";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -11,45 +9,58 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 // TODO: add clicking animation
 // TODO: listen to socket disconnect
 const RemoteCursors = () => {
-  const { socket, users: _users, setUsers } = useContext(SocketContext);
+  const { socket, users: _users, setUsers, socketEnabled } =
+    useContext(SocketContext);
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const { x, y } = useMouse({ allowPage: true });
+
   useEffect(() => {
-    if (typeof window === "undefined" || !socket || isMobile) return;
-    socket.on("cursor-changed", (data) => {
+    if (typeof window === "undefined" || !socket || !socketEnabled || isMobile)
+      return;
+
+    const handleCursorChanged = (data: User) => {
       setUsers((prev: UserMap) => {
         const newMap = new Map(prev);
         if (!prev.has(data.socketId)) {
-          newMap.set(data.socketId, {
-            ...data,
-          });
+          newMap.set(data.socketId, { ...data });
         } else {
           newMap.set(data.socketId, { ...prev.get(data.socketId), ...data });
         }
         return newMap;
       });
-    });
-    socket.on("users-updated", (data: User[]) => {
-      const newMap = new Map();
+    };
+
+    const handleUsersUpdated = (data: User[]) => {
+      const newMap = new Map<string, User>();
       data.forEach((user) => {
         newMap.set(user.socketId, { ...user });
       });
       setUsers(newMap);
-    });
-    return () => {
-      socket.off("cursor-changed");
     };
-  }, [socket, isMobile]);
-  const handleMouseMove = useThrottle((x, y) => {
-    socket?.emit("cursor-change", {
-      pos: { x, y },
-      socketId: socket.id,
-    });
-  }, 200);
-  useEffect(() => {
-    if (isMobile) return;
-    handleMouseMove(x, y);
-  }, [x, y, isMobile]);
+
+    let lastEmit = 0;
+    const handleMouseMove = (e: MouseEvent) => {
+      const now = Date.now();
+      if (now - lastEmit < 200) return;
+      lastEmit = now;
+      socket.emit("cursor-change", {
+        pos: { x: e.pageX, y: e.pageY },
+        socketId: socket.id,
+      });
+    };
+
+    socket.on("cursor-changed", handleCursorChanged);
+    socket.on("users-updated", handleUsersUpdated);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+
+    return () => {
+      socket.off("cursor-changed", handleCursorChanged);
+      socket.off("users-updated", handleUsersUpdated);
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [socket, socketEnabled, isMobile, setUsers]);
+
+  if (!socketEnabled || isMobile) return null;
+
   const users = Array.from(_users.values());
   return (
     <div className="h-0 z-10 relative">
